@@ -2,7 +2,7 @@
 
 Lumen 是一个本地优先的 Windows 桌面软件，用来把 **AI 生成的论文精读总结（Markdown）** 和 **论文原文（PDF）** 成对管理、精读和批注。界面参考 WorkBuddy 的侧边栏工作流，并采用更克制的 Apple 风格视觉语言。
 
-> 版本：1.0.0 · 平台：Windows x64 · 数据仅保存在本机，不联网、不需要账号。
+> 版本：1.0.1 · 平台：Windows x64 · 数据仅保存在本机，不联网、不需要账号。
 
 ---
 
@@ -20,14 +20,18 @@ Lumen 是一个本地优先的 Windows 桌面软件，用来把 **AI 生成的�
 | --- | --- |
 | ![资料库总览](docs/screenshots/home.png) | ![添加论文](docs/screenshots/add-paper.png) |
 
+| 左侧文件行 · 打开所在文件夹 | 文件行右键菜单 |
+| --- | --- |
+| ![打开所在文件夹](docs/screenshots/sidebar-folder.png) | ![文件行右键菜单](docs/screenshots/file-menu.png) |
+
 ## 下载
 
 安装包发布在 GitHub Releases（源码仓库不直接存放 EXE；自行构建时产物输出到 `release/`）：
 
 | 文件 | 说明 | SHA-256 |
 | --- | --- | --- |
-| `Lumen-1.0.0-x64.exe` | 安装版（NSIS，101 MB） | `f45a34b66d910caaa00f8690494f21b1a308063bbe75b7a77f1959d31d6f79f0` |
-| `Lumen-1.0.0-portable.exe` | 免安装便携版（93 MB） | `d91f3d80e1cafcbaf17061cffdf57ff2dfc68ee923ec96745a8e6631aa702c29` |
+| `Lumen-1.0.1-x64.exe` | 安装版（NSIS，约 101 MB） | `cec1e1b673f9526f60ab9cb28799bb67ecb68531b7c4aa259330e730f40cbe83` |
+| `Lumen-1.0.1-portable.exe` | 免安装便携版（约 93 MB） | `8209a2d57b673b4e86781b12e7a40bbd7530752eb72538b410bcdd88b90fbe6a` |
 
 > 未做商业代码签名，Windows 首次运行可能提示「未知发布者」，选择「仍要运行」即可。
 
@@ -96,6 +100,7 @@ Lumen 是一个本地优先的 Windows 桌面软件，用来把 **AI 生成的�
 - 首页资料库总览：统计卡片、「继续精读」卡片、论文卡片网格（显示阅读定位摘要、标签、状态）。
 - 全局搜索：匹配标题、作者、来源、标签、批注和分组名。
 - 删除确认：删除论文会清理资料库副本与批注 / 高亮，原始导入文件不受影响；删除分组时组内论文自动移入「未分组」。
+- 文件定位：侧边栏文件行文件夹按钮或右键菜单可打开文件所在文件夹；文件缺失时给出错误提示，不会静默失败。
 - 自定义无边框窗口标题栏，支持最小化 / 最大化 / 关闭与拖动。
 
 ## 三、快捷键
@@ -113,8 +118,8 @@ Lumen 是一个本地优先的 Windows 桌面软件，用来把 **AI 生成的�
 
 构建产物在 `release/` 目录：
 
-- `Lumen-1.0.0-x64.exe`：NSIS 安装包，可选择安装目录，自动创建桌面与开始菜单快捷方式。
-- `Lumen-1.0.0-portable.exe`：免安装便携版，双击直接运行。
+- `Lumen-1.0.1-x64.exe`：NSIS 安装包，可选择安装目录，自动创建桌面与开始菜单快捷方式。
+- `Lumen-1.0.1-portable.exe`：免安装便携版，双击直接运行。
 
 首次启动会内置 4 篇示例论文（精读总结 + 多页 PDF 原文），可直接体验全部功能。示例论文与其中的数据均为演示用途，不是正式文献。
 
@@ -133,7 +138,7 @@ npm start                  # 启动 Electron（需加载已构建的 dist/）
 npm run dev                # 开发模式：先 npm run dev:renderer，再另开终端运行 npm run dev
 npm run demo:pdf           # 重新生成示例论文 PDF（需要 Electron 图形环境）
 npm run demo:seed          # 重新生成示例资料库索引 resources/demo/library.seed.json
-npm run test:e2e           # 端到端冒烟测试（30 项断言 + 截图输出到 .tmp/shots）
+npm run test:e2e           # 端到端冒烟测试（32 项断言 + 截图输出到 .tmp/shots）
 npm run dist               # 构建 Windows 安装包与便携版到 release/
 ```
 
