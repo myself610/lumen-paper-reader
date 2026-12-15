@@ -588,6 +588,7 @@ export default function App() {
         onRenameCategory={(category) => setModal({ type: 'category', mode: 'rename', category })}
         onDeleteCategory={(category) => setModal({ type: 'delete-category', categoryId: category.id })}
         onOpenDataRoot={openDataRoot}
+        onToast={toast}
       />
 
       <main className="main-shell">

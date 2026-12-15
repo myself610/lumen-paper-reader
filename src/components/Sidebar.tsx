@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Category, LibraryData, LibraryFilter, Paper, TabKey } from '../types';
-import { classNames, formatRelativeTime } from '../lib/format';
+import { classNames, cleanIpcError, formatRelativeTime } from '../lib/format';
 import BrandMark from './BrandMark';
 
 interface Props {
@@ -33,6 +33,7 @@ interface Props {
   onRenameCategory: (category: Category) => void;
   onDeleteCategory: (category: Category) => void;
   onOpenDataRoot: () => void;
+  onToast: (message: string, kind?: 'success' | 'error' | 'info') => void;
 }
 
 interface PaperItemProps {
@@ -41,9 +42,19 @@ interface PaperItemProps {
   activePaperId: string | null;
   activeTab: TabKey;
   onSelectPaper: (paperId: string, tab: TabKey) => void;
+  onRevealFile: (paperId: string, kind: 'summary' | 'pdf') => void;
+  onFileMenu: (e: React.MouseEvent, paper: Paper, kind: 'summary' | 'pdf') => void;
 }
 
-function PaperItem({ paper, categoryColor, activePaperId, activeTab, onSelectPaper }: PaperItemProps) {
+function PaperItem({
+  paper,
+  categoryColor,
+  activePaperId,
+  activeTab,
+  onSelectPaper,
+  onRevealFile,
+  onFileMenu,
+}: PaperItemProps) {
   const isActive = paper.id === activePaperId;
   return (
     <div className={classNames('paper-row', isActive && 'active')}>
@@ -67,22 +78,66 @@ function PaperItem({ paper, categoryColor, activePaperId, activeTab, onSelectPap
 
       {isActive ? (
         <div className="paper-files">
-          <button
+          <div
             className={classNames('file-row summary', activeTab === 'summary' && 'active')}
+            role="button"
+            tabIndex={0}
+            title="点击打开精读总结 · 右键可打开所在文件夹"
             onClick={() => onSelectPaper(paper.id, 'summary')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectPaper(paper.id, 'summary');
+              }
+            }}
+            onContextMenu={(e) => onFileMenu(e, paper, 'summary')}
           >
             <FileText size={14} />
             <span className="file-label">精读总结</span>
             <span className="ext-pill">MD</span>
-          </button>
-          <button
+            <button
+              className="file-folder-btn"
+              title="打开精读总结所在文件夹"
+              aria-label="打开精读总结所在文件夹"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRevealFile(paper.id, 'summary');
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <FolderOpen size={13} />
+            </button>
+          </div>
+          <div
             className={classNames('file-row pdf', activeTab === 'pdf' && 'active')}
+            role="button"
+            tabIndex={0}
+            title="点击打开论文原文 · 右键可打开所在文件夹"
             onClick={() => onSelectPaper(paper.id, 'pdf')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectPaper(paper.id, 'pdf');
+              }
+            }}
+            onContextMenu={(e) => onFileMenu(e, paper, 'pdf')}
           >
             <FileDown size={14} />
             <span className="file-label">论文原文</span>
             <span className="ext-pill">PDF</span>
-          </button>
+            <button
+              className="file-folder-btn"
+              title="打开论文原文所在文件夹"
+              aria-label="打开论文原文所在文件夹"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRevealFile(paper.id, 'pdf');
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <FolderOpen size={13} />
+            </button>
+          </div>
         </div>
       ) : (
         <div className="paper-pair-line">
@@ -110,10 +165,18 @@ export default function Sidebar({
   onRenameCategory,
   onDeleteCategory,
   onOpenDataRoot,
+  onToast,
 }: Props) {
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState<{ catId: string; x: number; y: number } | null>(null);
+  const [fileMenu, setFileMenu] = useState<{
+    x: number;
+    y: number;
+    paperId: string;
+    kind: 'summary' | 'pdf';
+    label: string;
+  } | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   const papersByCat = useMemo(() => {
@@ -171,13 +234,17 @@ export default function Sidebar({
   }, []);
 
   useEffect(() => {
-    if (!menu) return;
+    if (!menu && !fileMenu) return;
     const close = (e: MouseEvent) => {
-      if ((e.target as HTMLElement | null)?.closest?.('.cat-menu')) return;
+      if ((e.target as HTMLElement | null)?.closest?.('.cat-menu, .file-menu')) return;
       setMenu(null);
+      setFileMenu(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(null);
+      if (e.key === 'Escape') {
+        setMenu(null);
+        setFileMenu(null);
+      }
     };
     document.addEventListener('mousedown', close, true);
     window.addEventListener('keydown', onKey);
@@ -185,7 +252,28 @@ export default function Sidebar({
       document.removeEventListener('mousedown', close, true);
       window.removeEventListener('keydown', onKey);
     };
-  }, [menu]);
+  }, [menu, fileMenu]);
+
+  const revealFile = async (paperId: string, kind: 'summary' | 'pdf') => {
+    try {
+      await window.lumen.files.showInFolder(paperId, kind);
+    } catch (e) {
+      onToast(cleanIpcError(e), 'error');
+    }
+  };
+
+  const openFileMenu = (e: React.MouseEvent, paper: Paper, kind: 'summary' | 'pdf') => {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenu(null);
+    setFileMenu({
+      x: Math.min(e.clientX, window.innerWidth - 210),
+      y: Math.min(e.clientY, window.innerHeight - 78),
+      paperId: paper.id,
+      kind,
+      label: `${kind === 'summary' ? '精读总结' : '论文原文'} · ${paper.title}`,
+    });
+  };
 
   const toggleCollapse = (id: string) => {
     setCollapsed((prev) => {
@@ -264,6 +352,8 @@ export default function Sidebar({
                     onSelectPaper={(id, tab) => {
                       onSelectPaper(id, tab);
                     }}
+                    onRevealFile={revealFile}
+                    onFileMenu={openFileMenu}
                   />
                 ))}
               </div>
@@ -383,6 +473,8 @@ export default function Sidebar({
                             activePaperId={view === 'paper' ? activePaperId : null}
                             activeTab={activeTab}
                             onSelectPaper={onSelectPaper}
+                            onRevealFile={revealFile}
+                            onFileMenu={openFileMenu}
                           />
                         ))
                       )}
@@ -443,6 +535,25 @@ export default function Sidebar({
             }}
           >
             <Trash2 size={14} /> 删除分组
+          </button>
+        </div>
+      )}
+
+      {fileMenu && (
+        <div className="file-menu" style={{ left: fileMenu.x, top: fileMenu.y }} role="menu">
+          <div className="file-menu-head" title={fileMenu.label}>
+            {fileMenu.label}
+          </div>
+          <button
+            role="menuitem"
+            onClick={() => {
+              const target = fileMenu;
+              setFileMenu(null);
+              revealFile(target.paperId, target.kind);
+            }}
+          >
+            <FolderOpen size={14} />
+            打开文件所在文件夹
           </button>
         </div>
       )}

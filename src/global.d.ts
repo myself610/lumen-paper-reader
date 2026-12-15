@@ -16,6 +16,7 @@ declare global {
       files: {
         readSummary: (paperId: string) => Promise<string>;
         readPdf: (paperId: string) => Promise<Uint8Array>;
+        showInFolder: (paperId: string, kind: 'summary' | 'pdf') => Promise<{ ok: boolean }>;
         pickFile: (kind: 'md' | 'pdf') => Promise<string | null>;
         pickAny: () => Promise<string[]>;
         exportText: (payload: { defaultName: string; content: string; kind?: 'md' | 'txt' }) => Promise<string | null>;

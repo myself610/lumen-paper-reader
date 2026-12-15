@@ -708,6 +708,39 @@ a {
   color: #cf6848;
 }
 
+.file-folder-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: -2px -3px -2px 1px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #8b8c94;
+  opacity: 0.55;
+  transition:
+    background 0.14s,
+    color 0.14s,
+    opacity 0.14s;
+}
+.file-row:hover .file-folder-btn,
+.file-row.active .file-folder-btn,
+.file-folder-btn:focus-visible {
+  opacity: 1;
+}
+.file-folder-btn:hover {
+  background: rgba(20, 20, 26, 0.09);
+  color: #2f3036;
+}
+.file-row.active.summary .file-folder-btn:hover {
+  background: rgba(88, 105, 242, 0.16);
+  color: #3e4bd4;
+}
+.file-row.active.pdf .file-folder-btn:hover {
+  background: rgba(224, 122, 95, 0.18);
+  color: #a94c2d;
+}
+
 .search-summary {
   padding: 4px 10px 8px;
   font-size: 11.5px;
@@ -763,6 +796,49 @@ a {
 }
 .cat-menu button.danger:hover {
   background: rgba(217, 76, 72, 0.09);
+}
+
+.file-menu {
+  position: fixed;
+  z-index: 400;
+  min-width: 194px;
+  max-width: 260px;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(22px) saturate(150%);
+  border-radius: 12px;
+  border: 1px solid rgba(20, 20, 30, 0.08);
+  box-shadow: var(--shadow-pop);
+  animation: popIn 0.14s var(--ease);
+}
+.file-menu-head {
+  padding: 5px 9px 4px;
+  font-size: 10.8px;
+  font-weight: 560;
+  color: #9798a0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(20, 20, 30, 0.06);
+  margin-bottom: 4px;
+}
+.file-menu button {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 520;
+  color: #303136;
+  text-align: left;
+  transition: background 0.14s;
+}
+.file-menu button:hover {
+  background: rgba(88, 105, 242, 0.1);
+  color: #3e4bd4;
 }
 
 .sidebar-footer {
