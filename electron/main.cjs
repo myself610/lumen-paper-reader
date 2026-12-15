@@ -337,6 +337,21 @@ ipcMain.handle('file:read-pdf', async (_e, paperId) => {
   return buf;
 });
 
+ipcMain.handle('file:show-in-folder', async (_e, paperId, kind) => {
+  if (kind !== 'summary' && kind !== 'pdf') throw new Error('不支持的文件类型');
+  const index = await loadIndex();
+  const paper = index.papers.find((p) => p.id === paperId);
+  if (!paper) throw new Error('论文不存在');
+  const file = paperFilePath(paper, kind);
+  try {
+    await fsp.access(file, fs.constants.F_OK);
+  } catch {
+    throw new Error(kind === 'summary' ? '精读总结文件不存在，可能已被移动或删除' : '论文原文 PDF 不存在，可能已被移动或删除');
+  }
+  shell.showItemInFolder(file);
+  return { ok: true };
+});
+
 ipcMain.handle('dialog:pick-file', async (_e, kind) => {
   const isMd = kind === 'md';
   const result = await dialog.showOpenDialog(mainWindow, {

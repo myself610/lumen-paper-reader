@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('lumen', {
   files: {
     readSummary: (paperId) => ipcRenderer.invoke('file:read-summary', paperId),
     readPdf: (paperId) => ipcRenderer.invoke('file:read-pdf', paperId),
+    showInFolder: (paperId, kind) => ipcRenderer.invoke('file:show-in-folder', paperId, kind),
     pickFile: (kind) => ipcRenderer.invoke('dialog:pick-file', kind),
     pickAny: () => ipcRenderer.invoke('dialog:pick-any'),
     exportText: (payload) => ipcRenderer.invoke('dialog:export-text', payload),
