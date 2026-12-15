@@ -6,8 +6,7 @@ const fsp = require('node:fs/promises');
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = path.join(ROOT, '.tmp', 'shots');
-const DATA = path.join(ROOT, '.tmp', 'data-e2e');
-const FRESH = !process.argv.includes('--keep-data');
+const DATA = path.join(ROOT, '.tmp', `data-e2e-${Date.now()}`);
 
 const results = [];
 function check(name, cond, detail = '') {
@@ -21,7 +20,6 @@ async function shot(page, name) {
 
 async function main() {
   await fsp.mkdir(SHOTS, { recursive: true });
-  if (FRESH) await fsp.rm(DATA, { recursive: true, force: true });
 
   const env = { ...process.env, LUMEN_DATA_DIR: DATA };
   delete env.ELECTRON_RUN_AS_NODE;
@@ -71,6 +69,35 @@ async function main() {
   check('侧边栏成对显示 MD + PDF 文件行', s1.pairedFiles === 2 && s1.paperRows === 4, `配对文件行 ${s1.pairedFiles}`);
   check('页面无横向溢出', s1.overflowX <= 0, `overflowX=${s1.overflowX}`);
   await shot(page, '01-summary.png');
+
+  /* ── 1b. Sidebar file rows: reveal in folder ───────────────────── */
+  await page.locator('.paper-row.active .file-row.summary').hover();
+  await page.waitForTimeout(300);
+  await shot(page, '01b-sidebar-folder.png');
+  const folderInfo = await page.evaluate(() => {
+    const btns = [...document.querySelectorAll('.paper-row.active .file-folder-btn')];
+    return {
+      count: btns.length,
+      titles: btns.map((b) => b.getAttribute('title')),
+      opacity: btns.map((b) => getComputedStyle(b).opacity),
+    };
+  });
+  await page.locator('.paper-row.active .file-row.summary').click({ button: 'right' });
+  await page.waitForSelector('.file-menu');
+  const fileMenuTxt = (await page.locator('.file-menu').innerText()).replace(/\s+/g, ' ');
+  await shot(page, '01c-file-menu.png');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  const fileMenuClosed = (await page.locator('.file-menu').count()) === 0;
+  check(
+    '左侧文件行提供「打开所在文件夹」按钮与右键菜单',
+    folderInfo.count === 2 &&
+      folderInfo.titles.every((t) => /打开.*所在文件夹/.test(t || '')) &&
+      folderInfo.opacity.some((o) => Number(o) > 0.9) &&
+      fileMenuTxt.includes('打开文件所在文件夹') &&
+      fileMenuClosed,
+    JSON.stringify(folderInfo)
+  );
 
   /* ── 2. Manual highlight from text selection ────────────────────── */
   await page.evaluate(() => {
@@ -330,6 +357,11 @@ async function main() {
   await page.waitForSelector('.paper-sheet .md-body');
   await page.waitForTimeout(1000);
   await shot(page, '09-paper2-summary.png');
+
+  /* ── 11. Reveal file in Explorer (real IPC call) ───────────────── */
+  const reveal = await page.evaluate(() => window.lumen.files.showInFolder('mlip-electrolytes', 'summary'));
+  check('「打开所在文件夹」IPC 成功调起系统文件管理器', reveal && reveal.ok === true, JSON.stringify(reveal));
+  await page.waitForTimeout(800);
 
   if (logs.length) console.log('BROWSER LOGS:\n' + logs.join('\n'));
   else console.log('BROWSER LOGS: none');
