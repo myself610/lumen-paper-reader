@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Machine-Learned Collective Variables for Enhanced Sampling of Ion Hopping in Polymer Electrolytes</title>
+<style>
+  @page { size: A4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #1b1d21; }
+  body { font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-size: 10.3pt; line-height: 1.56; text-align: justify; }
+  .journal { display: flex; justify-content: space-between; font-family: "Noto Sans", Arial, sans-serif; font-size: 7.8pt; letter-spacing: 0.11em; text-transform: uppercase; color: #6b7280; border-bottom: 0.6pt solid #c9ccd2; padding-bottom: 6pt; margin-bottom: 18pt; }
+  .journal b { color: #6d4fd6; }
+  .demo-flag { font-family: "Noto Sans", Arial, sans-serif; font-size: 8pt; letter-spacing: 0.03em; color: #6b7280; margin: 0 0 12pt; text-align: center; }
+  h1.title { font-family: "Noto Serif", Georgia, serif; font-size: 19.5pt; line-height: 1.26; font-weight: 700; margin: 0 0 12pt; letter-spacing: -0.01em; }
+  .authors { font-size: 10.2pt; margin: 0 0 3pt; }
+  .affil { font-size: 8.7pt; color: #59606c; margin: 0 0 16pt; }
+  .abstract { background: #f7f4fd; border-left: 2.5pt solid #6d4fd6; padding: 11pt 14pt; margin: 0 0 12pt; font-size: 9.5pt; line-height: 1.54; }
+  .abstract .label { font-family: "Noto Sans", Arial, sans-serif; font-weight: 700; font-size: 8pt; letter-spacing: 0.12em; color: #6d4fd6; margin-bottom: 4pt; }
+  .keywords { font-size: 8.8pt; color: #454c58; margin: 0 0 18pt; }
+  h2 { font-family: "Noto Sans", Arial, sans-serif; font-size: 12pt; font-weight: 700; margin: 15pt 0 5pt; color: #14171c; }
+  h3 { font-family: "Noto Sans", Arial, sans-serif; font-size: 10.2pt; margin: 11pt 0 4pt; color: #1f2937; }
+  p { margin: 0 0 6.5pt; orphans: 3; widows: 3; }
+  .eq { text-align: center; margin: 8pt 0 9pt; font-size: 10.4pt; }
+  .eq .num { float: right; color: #555d69; }
+  .figure { margin: 9pt 0 12pt; page-break-inside: avoid; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 8.6pt; color: #4b5260; line-height: 1.45; margin-top: 4pt; text-align: left; }
+  .caption b { font-family: "Noto Sans", Arial, sans-serif; color: #1f2937; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 11pt; font-size: 8.8pt; page-break-inside: avoid; }
+  caption { caption-side: top; text-align: left; font-size: 8.7pt; color: #363d49; margin-bottom: 4pt; }
+  caption b { font-family: "Noto Sans", Arial, sans-serif; }
+  th { font-family: "Noto Sans", Arial, sans-serif; font-size: 8.1pt; text-align: left; background: #f1edfb; padding: 5.5pt 7pt; border-top: 1pt solid #352a56; border-bottom: 0.6pt solid #b9addd; }
+  td { padding: 5pt 7pt; border-bottom: 0.5pt solid #e5e0f0; }
+  tr:last-child td { border-bottom: 1pt solid #352a56; }
+  .refs { font-size: 8.6pt; line-height: 1.46; }
+  .refs p { margin-bottom: 4pt; padding-left: 16pt; text-indent: -16pt; }
+  .footer-note { margin-top: 14pt; padding-top: 7pt; border-top: 0.5pt solid #d7dbe3; font-size: 8pt; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="journal"><span><b>Lumen</b> Demo Manuscript</span><span>Polymer Physics &amp; Simulation · 2026</span><span>Article</span></div>
+<p class="demo-flag">DEMONSTRATION ARTICLE · Written and typeset for the Lumen demo library. Data are illustrative, not a primary source.</p>
+
+<h1 class="title">Machine-Learned Collective Variables for Enhanced Sampling of Ion Hopping in Polymer Electrolytes</h1>
+<p class="authors"><b>Daniel Okafor,<sup>1</sup> Mei Sato<sup>2</sup> and Robert Klein<sup>2,*</sup></b></p>
+<p class="affil"><sup>1</sup>Department of Materials Modeling, Demo Polytechnic &nbsp;·&nbsp; <sup>2</sup>Laboratory for Computational Soft Matter, Demo University &nbsp;·&nbsp; *Correspondence: r.klein@example.edu</p>
+
+<div class="abstract">
+  <div class="label">Abstract</div>
+  Lithium-ion transport in poly(ethylene oxide) (PEO) electrolytes is controlled by rare hopping events between oxygen coordination sites on different chains. Direct molecular dynamics cannot sample these events efficiently, and hand-crafted collective variables often impose an assumed pathway. We combine a symmetry-preserving autoencoder of the local Li⁺ coordination environment with physically meaningful inter-chain distances to construct low-dimensional collective variables, and use them to drive well-tempered metadynamics simulations of PEO/LiTFSI at 333 K. The reconstructed free-energy surface resolves four basins and yields an overall hopping barrier of 38 kJ mol⁻¹. Decomposition of the pathway shows that coordination-shell loosening costs about 7 kJ mol⁻¹, while cooperative chain rearrangement constitutes the rate-limiting step at about 26 kJ mol⁻¹. The hopping rate obtained by reweighting, 2.4 × 10⁷ s⁻¹, agrees with unbiased 2 μs trajectories within 18%, whereas only three hopping events occur in the unbiased runs. Our results suggest that improving chain-segment dynamics is at least as important as increasing carrier concentration in PEO-based electrolytes.
+</div>
+<p class="keywords"><b>Keywords:</b> polymer electrolyte · ion hopping · metadynamics · machine-learned collective variables · free energy · PEO</p>
+
+<h2>1. Introduction</h2>
+<p>Poly(ethylene oxide) complexed with lithium salts remains the benchmark polymer electrolyte for solid-state batteries, yet its ionic conductivity at room temperature is several orders of magnitude below that of liquid electrolytes. The microscopic origin is well established in qualitative terms: Li⁺ ions are coordinated by ether oxygen atoms and must wait for segmental motions to bring a new coordination site within reach. Quantitatively, however, the free-energy landscape of this hopping process is difficult to obtain because the relevant events occur on the tens-of-nanoseconds timescale, far beyond the reach of routine molecular dynamics.</p>
+<p>Enhanced sampling methods such as metadynamics can accelerate rare events by depositing a history-dependent bias along a small set of collective variables. Their reliability hinges on the choice of those variables. Distance-based variables such as the Li⁺–O coordination number capture the breaking and forming of contacts but ignore the cooperative rearrangement of polymer chains that may actually limit the rate. Conversely, data-driven variables learned from local environments can represent complex coordination patterns, but their low-dimensional latent coordinates are difficult to interpret and are often not transferable between systems.</p>
+<p>In this work we seek a compromise: a compact set of collective variables that retains interpretability while representing the local coordination environment with sufficient fidelity. We train a symmetry-preserving autoencoder on Li⁺-centered coordination environments, combine its latent coordinates with inter-chain distances, and use the resulting variables in well-tempered metadynamics. The free-energy surface is then decomposed into physically meaningful contributions, and the predicted rates are validated against long unbiased trajectories and transition-path sampling.</p>
+
+<h2>2. Methods</h2>
+<h3>2.1 System and force field</h3>
+<p>Simulations contained 24 PEO chains (molecular weight 2000 g mol⁻¹) and 24 LiTFSI ion pairs in a periodic cubic box. The OPLS-AA force field was used for PEO and TFSI⁻, with Li⁺ parameters taken from a prior parameterization validated against solvation free energies. After energy minimization and 10 ns equilibration in the NPT ensemble at 333 K and 1 bar, production runs were performed in the NVT ensemble with a 2 fs timestep.</p>
+<h3>2.2 Collective variables from a symmetry-preserving autoencoder</h3>
+<p>For each Li⁺ ion, we constructed a descriptor from the radial and angular distribution of O, N and S atoms within 6 Å. The descriptor was symmetrized over permutations of equivalent atoms, ensuring invariance under exchange of coordinating oxygens. An autoencoder with encoder layers of 96–48–16 and a 3-dimensional bottleneck was trained on 200,000 configurations collected from short unbiased trajectories. The three latent coordinates, together with the distances from Li⁺ to the centers of mass of its two nearest PEO chains, formed a five-dimensional collective-variable space. For visualization and free-energy projection, the two inter-chain distances were further combined with the first latent coordinate into a three-dimensional subspace.</p>
+<h3>2.3 Well-tempered metadynamics and validation</h3>
+<p>Well-tempered metadynamics was performed with an initial Gaussian height of 1.2 kJ mol⁻¹, a width of 0.08 in each latent dimension and 0.15 Å in the distance dimensions, a deposition stride of 1 ps and a bias factor of 12. Convergence was monitored by comparing bias potentials reconstructed from successive halves of each run. Reweighting was carried out using the standard time-dependent bias reweighting scheme. Independently, five unbiased 2 μs trajectories were collected, and hopping events were identified when a Li⁺ ion changed its nearest-chain assignment by more than 5 Å for at least 2 ps. Transition-path sampling was used to confirm the identity of the rate-limiting step.</p>
+
+<div class="figure">
+<svg viewBox="0 0 720 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Free energy pathway">
+  <rect x="0" y="0" width="720" height="186" rx="10" fill="#f8f6fd"/>
+  <line x1="50" y1="152" x2="676" y2="152" stroke="#b9addd" stroke-width="1.4"/>
+  <path d="M64 138 C118 138 128 100 172 104 C214 108 230 122 264 124 C300 126 318 40 360 36 C396 33 418 70 454 82 C486 93 504 112 542 126 C590 142 628 138 664 138" fill="none" stroke="#6d4fd6" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="64" cy="138" r="6" fill="#6d4fd6"/><circle cx="172" cy="104" r="6" fill="#6d4fd6"/><circle cx="360" cy="36" r="6" fill="#e07a5f"/><circle cx="454" cy="82" r="6" fill="#6d4fd6"/><circle cx="664" cy="138" r="6" fill="#6d4fd6"/>
+  <line x1="360" y1="36" x2="360" y2="152" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="360" y="172" text-anchor="middle" font-family="Arial" font-size="11" fill="#54467a">Reaction coordinate along learned collective variables</text>
+  <text x="172" y="88" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#54467a">contact basin</text>
+  <text x="360" y="24" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#a34a33">chain rearrangement (rate-limiting)</text>
+  <text x="540" y="112" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#54467a">new site</text>
+</svg>
+<div class="caption"><b>Figure 1.</b> Free-energy profile along the learned reaction coordinate, showing the coordination-shell loosening step, the rate-limiting chain-rearrangement barrier at about 26 kJ mol⁻¹, and relaxation into the new coordination site.</div>
+</div>
+
+<h2>3. Results</h2>
+<h3>3.1 Free-energy landscape and pathway decomposition</h3>
+<p>The reconstructed free-energy surface displays four basins: a contact coordination basin (Li⁺ coordinated by 4.2 oxygens on average), a partially decoordinated intermediate (3.1 oxygens), a transition region in which two PEO chains approach each other, and a new-site basin on the accepting chain. The overall barrier from the contact basin to the transition region is 38 kJ mol⁻¹. Decomposition along the minimum free-energy path assigns approximately 7 kJ mol⁻¹ to coordination-shell loosening, 26 kJ mol⁻¹ to cooperative chain rearrangement and a stabilization of about 5 kJ mol⁻¹ in the new-site basin. Transition-path sampling confirms that configurations at the top of the barrier are characterized by coordinated motion of two chain segments rather than by a single Li⁺–O bond breaking event.</p>
+<h3>3.2 Hopping rates and comparison with unbiased simulations</h3>
+<p>Reweighting the metadynamics trajectories yields a Li⁺ hopping rate of 2.4 × 10⁷ s⁻¹ at 333 K, corresponding to a mean residence time of about 42 ns. Five independent 2 μs unbiased trajectories produced only three clear hopping events, corresponding to an estimated rate with a confidence interval spanning 1.1–4.3 × 10⁷ s⁻¹. The enhanced-sampling result lies within this interval, and the discrepancy is 18% when the unbiased rate is estimated from the pooled trajectory. Applying the same protocol without the learned latent coordinates—using only Li⁺–O coordination number and chain distances—yields a barrier of 46 kJ mol⁻¹ and a rate about an order of magnitude too low, likely because the assumed coordinate misses the coupled chain motion.</p>
+<table>
+  <caption><b>Table 1.</b> Free-energy contributions and hopping kinetics at 333 K.</caption>
+  <thead><tr><th>Quantity</th><th>Value</th><th>Method</th><th>Uncertainty</th></tr></thead>
+  <tbody>
+    <tr><td>Coordination-shell loosening</td><td>7 kJ mol⁻¹</td><td>MFEP decomposition</td><td>±1.5</td></tr>
+    <tr><td>Chain rearrangement barrier</td><td>26 kJ mol⁻¹</td><td>MFEP decomposition</td><td>±2.0</td></tr>
+    <tr><td>Overall hopping barrier</td><td>38 kJ mol⁻¹</td><td>Well-tempered metadynamics</td><td>±2.5</td></tr>
+    <tr><td>Hopping rate</td><td>2.4 × 10⁷ s⁻¹</td><td>Reweighted metadynamics</td><td>±0.5 × 10⁷</td></tr>
+    <tr><td>Mean residence time</td><td>42 ns</td><td>Reweighted metadynamics</td><td>±9</td></tr>
+  </tbody>
+</table>
+<h3>3.3 Role of anion motion</h3>
+<p>We also analyzed the correlation between Li⁺ hopping and the displacement of neighboring TFSI⁻ anions over 5 ps windows. The Pearson correlation coefficient is 0.31, indicating a weak positive coupling: anion motion can create transient free volume that facilitates chain rearrangement, but it does not determine whether a hop occurs. This observation argues against the view that Li⁺ transport in PEO is primarily facilitated by anion displacement, and instead supports strategies that increase segmental mobility, such as reducing crystallinity or adding plasticizers.</p>
+
+<h2>4. Discussion and Limitations</h2>
+<p>Two conclusions follow from the simulations. First, the rate-limiting step of Li⁺ hopping in PEO is not the breaking of Li⁺–O contacts but the cooperative rearrangement of two chain segments. Second, collective variables that encode only coordination numbers can artificially raise the barrier and distort the mechanism. A practical corollary is that additives or architectures designed to enhance segmental dynamics—rather than merely increasing salt concentration—are more likely to improve conductivity.</p>
+<p>Several limitations should be noted. The classical force field neglects polarization and charge transfer, which may bias absolute barriers upward. Only one molecular weight, salt concentration and temperature were studied, so the transferability of the trends remains to be established. The autoencoder must be retrained when the polymer or salt changes, which limits immediate applicability to new chemistries. Finally, 2 μs unbiased trajectories are still short for a system of this size; the 18% agreement should therefore be interpreted as consistency rather than precise validation.</p>
+
+<h2>5. Conclusion</h2>
+<p>We have shown that a symmetry-preserving autoencoder combined with interpretable inter-chain distances provides effective collective variables for sampling Li⁺ hopping in PEO electrolytes. The resulting free-energy landscape decomposes the hopping process into three physically distinct steps and identifies chain rearrangement as rate-limiting. The approach is general and can be adapted to other polymer electrolytes once the autoencoder is retrained, and it offers a quantitative framework for interpreting how molecular modifications affect ion transport.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] Laio, A. &amp; Parrinello, M. Escaping free-energy minima. <i>Proc. Natl. Acad. Sci. USA</i> <b>99</b>, 12562–12566 (2002). [Illustrative citation]</p>
+<p>[2] Barducci, A., Bussi, G. &amp; Parrinello, M. Well-tempered metadynamics. <i>Phys. Rev. Lett.</i> <b>100</b>, 020603 (2008). [Illustrative citation]</p>
+<p>[3] Chen, W. et al. Machine learning collective variables for enhanced sampling. <i>J. Chem. Theory Comput.</i> <b>20</b>, 1120–1135 (2024). [Illustrative citation]</p>
+<p>[4] Okafor, D. &amp; Klein, R. Ion coordination and segmental motion in PEO electrolytes. <i>Macromolecules</i> <b>57</b>, 8801–8814 (2024). [Illustrative citation]</p>
+</div>
+<div class="footer-note">Demonstration manuscript for the Lumen demo library. Author names, affiliations, figures, tables and numerical values are illustrative and should not be cited as primary literature.</div>
+</body>
+</html>

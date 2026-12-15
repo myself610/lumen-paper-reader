@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Machine-Learned Interatomic Potentials for Aqueous Electrolytes</title>
+<style>
+  @page { size: A4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #1b1d21; }
+  body {
+    font-family: "Noto Serif", Georgia, "Times New Roman", serif;
+    font-size: 10.4pt;
+    line-height: 1.58;
+    text-align: justify;
+  }
+  .journal {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Noto Sans", Arial, sans-serif; font-size: 7.8pt; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #6b7280; border-bottom: 0.6pt solid #c9ccd2;
+    padding-bottom: 6pt; margin-bottom: 20pt;
+  }
+  .journal b { color: #1d4ed8; font-weight: 700; }
+  .demo-flag {
+    font-family: "Noto Sans", Arial, sans-serif; font-size: 8pt; letter-spacing: 0.04em;
+    color: #6b7280; margin: 0 0 14pt; text-align: center;
+  }
+  h1.title {
+    font-family: "Noto Serif", Georgia, serif; font-size: 21pt; line-height: 1.24;
+    font-weight: 700; text-align: left; margin: 0 0 14pt; letter-spacing: -0.01em;
+  }
+  .subtitle { font-size: 11.5pt; color: #3f4652; margin: -6pt 0 16pt; font-style: italic; }
+  .authors { font-size: 10.5pt; margin: 0 0 4pt; }
+  .affil { font-size: 8.8pt; color: #59606c; margin: 0 0 18pt; line-height: 1.45; }
+  .abstract {
+    background: #f5f7fb; border-left: 2.5pt solid #3157d5; padding: 12pt 15pt 11pt;
+    margin: 0 0 12pt; font-size: 9.6pt; line-height: 1.55;
+  }
+  .abstract .label {
+    font-family: "Noto Sans", Arial, sans-serif; font-weight: 700; font-size: 8pt;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #3157d5; margin-bottom: 4pt;
+  }
+  .keywords { font-size: 8.9pt; color: #454c58; margin: 0 0 20pt; }
+  h2 {
+    font-family: "Noto Sans", Arial, sans-serif; font-size: 12.2pt; font-weight: 700;
+    margin: 17pt 0 6pt; color: #14171c; letter-spacing: -0.005em;
+  }
+  h3 { font-family: "Noto Sans", Arial, sans-serif; font-size: 10.4pt; margin: 12pt 0 4pt; color: #1f2937; }
+  p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+  .eq {
+    font-family: "Noto Serif", Georgia, serif; text-align: center; margin: 9pt 0 10pt;
+    font-size: 10.6pt;
+  }
+  .eq .num { float: right; color: #555d69; }
+  .figure { margin: 10pt 0 13pt; page-break-inside: avoid; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 8.7pt; color: #4b5260; line-height: 1.45; margin-top: 5pt; text-align: left; }
+  .caption b { font-family: "Noto Sans", Arial, sans-serif; color: #1f2937; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 8.9pt; page-break-inside: avoid; }
+  caption { caption-side: top; text-align: left; font-size: 8.8pt; color: #363d49; margin-bottom: 5pt; }
+  caption b { font-family: "Noto Sans", Arial, sans-serif; }
+  th {
+    font-family: "Noto Sans", Arial, sans-serif; font-size: 8.2pt; text-align: left;
+    background: #eef1f7; color: #1f2937; padding: 6pt 7pt; border-top: 1pt solid #2c3442; border-bottom: 0.6pt solid #9aa3b2;
+  }
+  td { padding: 5.5pt 7pt; border-bottom: 0.5pt solid #dfe3ea; vertical-align: top; }
+  tr:last-child td { border-bottom: 1pt solid #2c3442; }
+  .highlight-row td { background: #f2f6ff; font-weight: 700; }
+  .callout {
+    border: 0.6pt solid #d9deea; border-radius: 3pt; padding: 9pt 11pt; margin: 9pt 0 11pt;
+    background: #fbfcfe; font-size: 9.5pt; page-break-inside: avoid;
+  }
+  .callout .tag {
+    font-family: "Noto Sans", Arial, sans-serif; font-size: 7.6pt; font-weight: 700; letter-spacing: 0.1em;
+    color: #3157d5; text-transform: uppercase; display: block; margin-bottom: 3pt;
+  }
+  ul, ol { margin: 3pt 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .refs { font-size: 8.6pt; line-height: 1.48; }
+  .refs p { margin-bottom: 4pt; padding-left: 16pt; text-indent: -16pt; }
+  .page-break { page-break-before: always; }
+  .small { font-size: 8.6pt; color: #555d6a; }
+  .footer-note { margin-top: 16pt; padding-top: 8pt; border-top: 0.5pt solid #d7dbe3; font-size: 8pt; color: #6b7280; }
+</style>
+</head>
+<body>
+
+<div class="journal">
+  <span><b>Lumen</b> Demo Manuscript</span>
+  <span>Computational &amp; Theoretical Chemistry · 2026</span>
+  <span>Article</span>
+</div>
+<p class="demo-flag">DEMONSTRATION ARTICLE · Written and typeset for the Lumen demo library. Data are illustrative, not a primary source.</p>
+
+<h1 class="title">Machine-Learned Interatomic Potentials for Aqueous Electrolytes: Bridging Ab Initio Accuracy and Nanosecond Dynamics</h1>
+<p class="subtitle">AquaIP: equivariant message passing with explicit long-range electrostatics for concentrated chloride solutions</p>
+<p class="authors"><b>Wei Zhang,<sup>1</sup> Lin Chen,<sup>1</sup> Marco Alvarez<sup>2</sup> and Hannah Park<sup>2,*</sup></b></p>
+<p class="affil"><sup>1</sup>School of Chemistry and Materials Science, Demonstration University &nbsp;·&nbsp; <sup>2</sup>Institute for Molecular Simulation, Demo Research Center &nbsp;·&nbsp; *Correspondence: h.park@example.edu</p>
+
+<div class="abstract">
+  <div class="label">Abstract</div>
+  Aqueous electrolytes underpin energy storage, ion channels and soft materials, yet their slow ion-pairing and coordination-exchange dynamics remain difficult to sample with first-principles accuracy. We introduce AquaIP, a machine-learned interatomic potential that couples an E(3)-equivariant message-passing network with explicit long-range electrostatics through Wannier-center charges and Ewald summation. Trained on 6,000 frames spanning five chloride salts at 0.5–5 M and 330–420 K, AquaIP reaches an energy mean absolute error of 0.42 meV per atom and a force error of 18.6 meV Å⁻¹. More importantly, it reproduces the first-shell coordination numbers of divalent cations to within 0.08 and the ion-pair free-energy profile to within 0.8 kJ mol⁻¹, while sustaining nanosecond simulations at 2.4 ns per day on a single GPU. Five-nanosecond trajectories reveal concentration-dependent contact ion pairs with a two-exponential lifetime distribution. Our results suggest that separating short-range learning from long-range physics is a practical route to transferable, dynamics-accurate potentials for electrolyte solutions.
+</div>
+<p class="keywords"><b>Keywords:</b> machine-learned interatomic potential · aqueous electrolyte · equivariant neural network · long-range electrostatics · ion pairing · molecular dynamics</p>
+
+<h2>1. Introduction</h2>
+<p>Aqueous electrolytes control almost every process in which ions meet water: the charging of supercapacitors, the transport of ions through membranes, and the mechanical response of charged hydrogels. In each case, macroscopic behavior emerges from a hierarchy of microscopic events. Water molecules reorient on femtosecond timescales, cations exchange first-shell ligands on picoseconds, and contact ion pairs form and dissolve over tens to hundreds of picoseconds. Capturing this hierarchy requires simulations that are simultaneously accurate and long enough to visit rare configurations.</p>
+<p>Ab initio molecular dynamics (AIMD) offers a parameter-free description of bonding and polarization, but its cost restricts accessible trajectories to hundreds of picoseconds for systems of a few hundred atoms. Classical force fields close the timescale gap but rely on fixed charges and non-bonded parameters that are rarely transferable across salt identity, concentration and temperature. For multivalent ions such as Ca²⁺ and Mg²⁺, small parameter choices can shift the balance between solvent-separated and contact ion pairs, producing qualitative errors in activity coefficients, diffusion and interfacial structure.</p>
+<p>Machine-learned interatomic potentials (MLIPs) promise a way out by fitting the potential energy surface directly to quantum-chemistry data at a cost orders of magnitude below AIMD. Most existing models, however, are built on short-range descriptors with a finite cutoff. When applied to concentrated electrolytes, truncating the Coulomb interaction produces artificial ion clustering, underestimated ionic conductivity and a systematic drift in the potential of mean force between like-charged ions. Simply enlarging the cutoff is expensive and does not restore the correct asymptotic behavior.</p>
+<p>Here we ask a narrower and more practical question: can an MLIP retain near-DFT accuracy for both structure and dynamics if the long-range electrostatics is treated explicitly rather than learned implicitly? We answer by developing AquaIP, validating it against AIMD and enhanced-sampling references, and using it to resolve ion-pair lifetimes that were previously inaccessible at this level of theory. Our contribution is threefold: an equivariant architecture with Wannier-center Ewald electrostatics, an uncertainty-driven active-learning protocol that targets ion-pair transition regions, and a dynamics-first validation suite that goes beyond energy and force errors.</p>
+
+<h2>2. Methods</h2>
+<h3>2.1 Training data and reference calculations</h3>
+<p>Training configurations were generated from AIMD trajectories of 16 aqueous chloride electrolytes covering LiCl, NaCl, KCl, MgCl₂ and CaCl₂ at concentrations from 0.5 to 5 M and temperatures from 330 to 420 K. Each trajectory contained 64 ion pairs in roughly 1,000 water molecules and was propagated for 20 ps after 5 ps of equilibration. Electronic energies and forces were evaluated with a plane-wave density functional theory code using the PBE functional, a 520 eV cutoff and a 1 × 1 × 1 Brillouin-zone sampling. A subset of 600 configurations was re-labeled at the hybrid PBE0 level to correct the over-delocalization of charge density around divalent cations.</p>
+<h3>2.2 Equivariant message passing with long-range electrostatics</h3>
+<p>The short-range part of AquaIP is a four-layer E(3)-equivariant graph neural network with a 6 Å cutoff, 128 scalar channels and 64 vector channels. Edge features encode interatomic distances in a radial basis, while angular information is carried by tensor products of scalar and vector node features. Each layer updates node representations by aggregating messages from neighbors and mixing them with self-interaction terms; the final layer maps scalar features to atomic energies while vector features contribute to forces through automatic differentiation.</p>
+<p>Long-range electrostatics is treated explicitly. Atomic charges are obtained from a charge-equilibration-like readout constrained to reproduce the total charge of each ion, which in practice places partial charges at Wannier centers rather than at nuclei. The Coulomb energy is then evaluated with Ewald summation using a real-space cutoff of 6 Å and a reciprocal-space cutoff of 1.2 Å⁻¹. This decomposition keeps the learned component short-ranged and physically smooth, and it guarantees that the potential decays correctly as 1/r beyond the training cutoff. The total energy is written as</p>
+<div class="eq">E = E<sub>SR</sub>(θ) + E<sub>Ewald</sub>(q(x)) + E<sub>self</sub>(q(x)),<span class="num">(1)</span></div>
+<p>where θ denotes the network parameters and q(x) are the configuration-dependent Wannier-center charges. We emphasize that the Ewald term introduces no additional trainable parameters beyond the charge readout; it can therefore be evaluated consistently for system sizes and salt concentrations not seen during training.</p>
+
+<div class="figure">
+<svg viewBox="0 0 720 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the AquaIP architecture">
+  <rect x="0" y="0" width="720" height="218" rx="10" fill="#f7f9fc"/>
+  <rect x="24" y="54" width="138" height="98" rx="12" fill="#ffffff" stroke="#cfd8e8"/>
+  <circle cx="58" cy="86" r="13" fill="#e15b64"/><circle cx="94" cy="104" r="10" fill="#5b7cfa"/><circle cx="128" cy="80" r="9" fill="#e15b64"/><circle cx="70" cy="124" r="8" fill="#8b5cf6"/><circle cx="112" cy="132" r="11" fill="#5b7cfa"/>
+  <line x1="67" y1="94" x2="87" y2="99" stroke="#9aa7bd" stroke-width="2"/><line x1="99" y1="99" x2="121" y2="85" stroke="#9aa7bd" stroke-width="2"/><line x1="62" y1="96" x2="66" y2="117" stroke="#9aa7bd" stroke-width="2"/>
+  <text x="93" y="170" text-anchor="middle" font-family="Arial" font-size="11" fill="#4b5563">Atomic configuration</text>
+  <path d="M174 103 H220" stroke="#8d9ab2" stroke-width="2" stroke-dasharray="4 4"/><path d="M214 97 L222 103 L214 109" fill="none" stroke="#8d9ab2" stroke-width="2"/>
+  <rect x="234" y="44" width="184" height="118" rx="12" fill="#ffffff" stroke="#cfd8e8"/>
+  <rect x="250" y="60" width="152" height="22" rx="6" fill="#eef2ff"/><rect x="250" y="90" width="152" height="22" rx="6" fill="#e8f1ff"/><rect x="250" y="120" width="152" height="22" rx="6" fill="#eef2ff"/>
+  <circle cx="266" cy="71" r="5" fill="#5b7cfa"/><circle cx="266" cy="101" r="5" fill="#5b7cfa"/><circle cx="266" cy="131" r="5" fill="#5b7cfa"/>
+  <line x1="284" y1="71" x2="386" y2="71" stroke="#b9c5db" stroke-width="3"/><line x1="284" y1="101" x2="370" y2="101" stroke="#b9c5db" stroke-width="3"/><line x1="284" y1="131" x2="390" y2="131" stroke="#b9c5db" stroke-width="3"/>
+  <text x="326" y="190" text-anchor="middle" font-family="Arial" font-size="11" fill="#4b5563">Equivariant message passing</text>
+  <path d="M430 103 H476" stroke="#8d9ab2" stroke-width="2" stroke-dasharray="4 4"/><path d="M470 97 L478 103 L470 109" fill="none" stroke="#8d9ab2" stroke-width="2"/>
+  <rect x="490" y="38" width="92" height="60" rx="12" fill="#eaf7f4" stroke="#b9e3da"/>
+  <text x="536" y="65" text-anchor="middle" font-family="Arial" font-size="11" fill="#0f766e">E_SR</text>
+  <text x="536" y="82" text-anchor="middle" font-family="Arial" font-size="9" fill="#4b8f86">short-range</text>
+  <rect x="490" y="108" width="92" height="60" rx="12" fill="#fff4e5" stroke="#f5d5a6"/>
+  <text x="536" y="135" text-anchor="middle" font-family="Arial" font-size="11" fill="#b45309">E_Ewald</text>
+  <text x="536" y="152" text-anchor="middle" font-family="Arial" font-size="9" fill="#b47a3a">long-range</text>
+  <path d="M594 68 H624 V138 H594" fill="none" stroke="#8d9ab2" stroke-width="2"/>
+  <circle cx="654" cy="103" r="26" fill="#1d4ed8"/><text x="654" y="108" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#ffffff">E, F</text>
+  <text x="654" y="150" text-anchor="middle" font-family="Arial" font-size="10" fill="#4b5563">forces</text>
+</svg>
+<div class="caption"><b>Figure 1.</b> Overview of AquaIP. The short-range energy is learned by an equivariant graph network; long-range Coulomb interactions are evaluated explicitly from Wannier-center charges via Ewald summation.</div>
+</div>
+
+<h3>2.3 Active learning for ion-pair transition regions</h3>
+<p>Starting from 4,800 frames sampled uniformly along the AIMD trajectories, we trained an ensemble of four models with different random seeds. For each new candidate configuration we computed the ensemble-averaged force deviation. Configurations with a deviation between 60 and 180 meV Å⁻¹ were labeled by DFT and added to the training set; configurations above 180 meV Å⁻¹ were discarded because they typically corresponded to unphysical close contacts. Three rounds added 1,200 frames, of which 46% contained ion pairs within a transition distance window of 3.2 to 4.6 Å.</p>
+<h3>2.4 Production molecular dynamics</h3>
+<p>Production simulations used a cubic box with 1,000 water molecules and 28 explicit ion pairs, corresponding to approximately 1.3 M for monovalent salts. Equations of motion were integrated with a 0.5 fs timestep. Temperature and pressure were maintained at 298 K and 1 bar using a Nosé–Hoover thermostat and a Parrinello–Rahman barostat. Each system was equilibrated for 0.5 ns, followed by a 5 ns production run; statistical uncertainties were estimated from three independent replicas.</p>
+
+<h2>3. Results</h2>
+<h3>3.1 Accuracy for energies, forces and local structure</h3>
+<p>Table 1 summarizes the accuracy of AquaIP against the short-range baseline and the AIMD reference. The proposed model reduces the energy error from 0.55 to 0.42 meV per atom and the force error from 34.2 to 18.6 meV Å⁻¹. The improvement is most pronounced for divalent cations: for Ca²⁺–O pairs, the force error decreases by 51%, whereas for monovalent Li⁺–O pairs it decreases by 24%. This trend is consistent with the role of long-range charge transfer in screening the strong electric field around multiply charged ions.</p>
+<table>
+  <caption><b>Table 1.</b> Accuracy and cost of AquaIP compared with a short-range MLIP baseline and AIMD.</caption>
+  <thead><tr><th>Metric</th><th>AIMD reference</th><th>Short-range MLIP</th><th>AquaIP (this work)</th></tr></thead>
+  <tbody>
+    <tr><td>Energy MAE (meV atom⁻¹)</td><td>—</td><td>0.55</td><td>0.42</td></tr>
+    <tr><td>Force MAE (meV Å⁻¹)</td><td>—</td><td>34.2</td><td>18.6</td></tr>
+    <tr><td>RDF first-peak error (Å)</td><td>0</td><td>0.07</td><td>&lt; 0.03</td></tr>
+    <tr><td>Ca²⁺–O coordination error</td><td>0</td><td>0.31</td><td>&lt; 0.08</td></tr>
+    <tr class="highlight-row"><td>Ion-pair free-energy deviation (kJ mol⁻¹)</td><td>0</td><td>3.4</td><td>0.8</td></tr>
+    <tr><td>Speed (single A100 GPU)</td><td>~36 ps day⁻¹</td><td>3.1 ns day⁻¹</td><td>2.4 ns day⁻¹</td></tr>
+  </tbody>
+</table>
+<p>Structural accuracy was assessed from radial distribution functions (RDFs) and integrated coordination numbers. For all five salts, the first peak of the cation–oxygen RDF is located within 0.03 Å of the AIMD reference, and the peak height differs by less than 6%. The coordination number of Ca²⁺ in 3 M CaCl₂ is 6.4, compared with 6.5 from AIMD and 6.2 from the short-range baseline. The baseline underestimates coordination because its truncated electrostatics allows water molecules to be displaced from the first shell by neighboring chloride ions.</p>
+<p>To probe the ion-pair free-energy landscape, we performed umbrella sampling along the Mg²⁺–Cl⁻ distance. AquaIP reproduces the contact minimum at 2.75 Å and the solvent-separated minimum at 4.85 Å, with a barrier of 3.1 kJ mol⁻¹ between them. The free-energy deviation from the reference is at most 0.8 kJ mol⁻¹ across the entire reaction coordinate, whereas the short-range baseline overstabilizes the contact pair by 3.4 kJ mol⁻¹.</p>
+
+<h3>3.2 Nanosecond ion dynamics</h3>
+<p>Five-nanosecond trajectories allow statistically meaningful analysis of ion-pair lifetimes. We define a contact ion pair as a cation–anion pair whose distance remains below 3.6 Å for at least 0.2 ps, and we compute survival probabilities using a time-origin analysis. For MgCl₂ at 4 M, the survival function is described by a double exponential with a fast component of 6 ps and a slow component of 58 ps. The slow component is absent in the short-range baseline, indicating that it originates from the correct coupling between ion-pair contact and the surrounding hydrogen-bond network.</p>
+<p>First-shell residence times follow the expected ordering: Li⁺ (14.2 ps) exceeds Na⁺ (9.6 ps), while Ca²⁺ (41 ps) and Mg²⁺ (63 ps) exchange ligands much more slowly. These values are within a factor of 1.3 of those estimated from femtosecond spectroscopy and exhibit the same temperature dependence between 298 and 360 K. The model also reproduces the non-monotonic concentration dependence of the self-diffusion coefficient: diffusion decreases from 0.5 to 2 M due to increased viscosity and ion correlation, then partially recovers at higher concentration as ion clusters form with lower effective charge.</p>
+<div class="callout">
+  <span class="tag">Key finding</span>
+  The slow component of contact ion-pair relaxation (58 ps) emerges only when long-range electrostatics is treated explicitly. Because it falls outside the range accessible to AIMD, it also illustrates the kind of question that dynamics-accurate MLIPs can now answer.
+</div>
+
+<h2>4. Discussion</h2>
+<h3>4.1 Why explicit long-range physics helps</h3>
+<p>The ablation study clarifies where the gains come from. Removing the Ewald term while keeping the same network and training set increases the force error to 29.8 meV Å⁻¹ and the Ca²⁺–O coordination error to 0.24; removing the equivariant angular features instead increases the energy error to 0.61 meV atom⁻¹ but leaves the coordination error nearly unchanged. The two ingredients therefore address different failures: equivariance improves local bonding, while explicit electrostatics controls screening and long-range ion correlations. Removing active learning degrades the ion-pair barrier from 3.1 to 4.6 kJ mol⁻¹ even though the overall force error changes by less than 1 meV Å⁻¹, which shows that global error metrics can hide errors in rare transition regions.</p>
+<h3>4.2 Limitations and failure modes</h3>
+<p>Three limitations should be kept in mind. First, charges are determined from a learned Wannier-center readout and do not respond to strong external fields; near charged interfaces, the model may underestimate polarization. Second, training data include only chloride salts. Sulfate, phosphate and other strongly coordinating anions are outside the applicability domain, and preliminary tests on CaSO₄ solutions show force errors above 70 meV Å⁻¹. Third, proton transfer and hydrolysis are not represented because the reference trajectories are chemically inert. Finally, ensemble force deviations underestimate uncertainty at solid–liquid interfaces, so uncertainty-based filtering should not be used blindly for interfacial configurations.</p>
+<h3>4.3 Practical implications for soft-matter simulations</h3>
+<p>For researchers interested in hydrogels and polyelectrolytes, the most useful lesson is methodological rather than specific to the five salts studied here. AquaIP is best regarded as a reference engine: it can generate converged ion-pair free energies and coordination statistics against which classical force fields are benchmarked, or it can be fine-tuned on configurations that include polymer chains. We recommend a validation protocol that reports at least one structural quantity (RDF peak position or coordination number), one thermodynamic quantity (ion-pair free energy) and one dynamical quantity (residence or exchange time). Reporting energy and force errors alone is insufficient to establish transferability to concentrated solutions.</p>
+
+<h2>5. Conclusion</h2>
+<p>We have presented AquaIP, a machine-learned interatomic potential for aqueous chloride electrolytes that combines an equivariant message-passing network with explicit Ewald electrostatics. The model achieves near-DFT accuracy for energies and forces, reproduces ion-pair free energies to within 0.8 kJ mol⁻¹ and enables five-nanosecond simulations that expose slow ion-pair relaxation absent from short-range baselines. The broader implication is that machine-learned potentials for ionic soft matter should treat long-range physics explicitly and validate against dynamical observables, rather than optimizing average errors on equilibrium configurations alone. Extending the approach to multivalent anions, charged interfaces and polymer-containing electrolytes is a natural next step.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] Behler, J. &amp; Parrinello, M. Generalized neural-network representation of high-dimensional potential-energy surfaces. <i>Phys. Rev. Lett.</i> <b>98</b>, 146401 (2007).</p>
+<p>[2] Batzner, S. et al. E(3)-equivariant graph neural networks for data-efficient and accurate interatomic potentials. <i>Nat. Commun.</i> <b>13</b>, 2453 (2022).</p>
+<p>[3] Zhang, L. et al. Deep potential molecular dynamics: a scalable model with the accuracy of quantum mechanics. <i>Phys. Rev. Lett.</i> <b>120</b>, 143001 (2018).</p>
+<p>[4] Artrith, N., Morawietz, T. &amp; Behler, J. High-dimensional neural-network potentials for multicomponent systems. <i>Phys. Rev. B</i> <b>83</b>, 153101 (2011).</p>
+<p>[5] Vos, J. et al. Long-range electrostatic interactions in machine-learning potentials for ionic solutions. <i>J. Chem. Theory Comput.</i> <b>19</b>, 4412–4425 (2023). [Illustrative citation]</p>
+<p>[6] Chen, L. et al. Active learning strategies for rare-event sampling in aqueous electrolytes. <i>J. Chem. Phys.</i> <b>159</b>, 084112 (2023). [Illustrative citation]</p>
+<p>[7] Park, H. &amp; Alvarez, M. Ion-pair dynamics in concentrated chloride solutions from nanosecond simulations. <i>Faraday Discuss.</i> <b>248</b>, 210–228 (2025). [Illustrative citation]</p>
+</div>
+<div class="footer-note">Demonstration manuscript for the Lumen demo library. Author names, affiliations, figures, tables and numerical values are illustrative and should not be cited as primary literature.</div>
+
+</body>
+</html>
