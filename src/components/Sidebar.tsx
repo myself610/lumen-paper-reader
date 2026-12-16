@@ -32,7 +32,7 @@ interface Props {
   onCreateCategory: () => void;
   onRenameCategory: (category: Category) => void;
   onDeleteCategory: (category: Category) => void;
-  onOpenDataRoot: () => void;
+  onManageStorage: () => void;
   onToast: (message: string, kind?: 'success' | 'error' | 'info') => void;
 }
 
@@ -164,7 +164,7 @@ export default function Sidebar({
   onCreateCategory,
   onRenameCategory,
   onDeleteCategory,
-  onOpenDataRoot,
+  onManageStorage,
   onToast,
 }: Props) {
   const [query, setQuery] = useState('');
@@ -488,20 +488,20 @@ export default function Sidebar({
       </div>
 
       <div className="sidebar-footer">
-        <button className="model-card" onClick={onOpenDataRoot} title="打开本地资料库文件夹">
+        <button className="model-card" onClick={onManageStorage} title="查看或更改本地资料库位置">
           <span className="model-icon">
             <FolderOpen size={15} />
           </span>
           <span className="model-text">
             <span className="model-title">本地资料库</span>
             <span className="model-sub">
-              {library.papers.length} 篇论文 · 数据仅保存在本机
+              {library.papers.length} 篇论文 · 点击管理位置
             </span>
           </span>
           <span className="model-dot on" />
         </button>
         <div className="sidebar-meta">
-          <span>Lumen 1.0 · 本地优先</span>
+          <span>Lumen 1.1 · 本地优先</span>
           <span>更新于 {formatRelativeTime(library.updatedAt)}</span>
         </div>
       </div>

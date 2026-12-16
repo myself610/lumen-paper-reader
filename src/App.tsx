@@ -33,6 +33,7 @@ import Home from './components/Home';
 import PaperWorkspace from './components/PaperWorkspace';
 import AddPaperModal from './components/AddPaperModal';
 import { CategoryDialog, ConfirmDialog } from './components/Modals';
+import StorageModal from './components/StorageModal';
 import BrandMark from './components/BrandMark';
 
 type View =
@@ -44,6 +45,7 @@ type ModalState =
   | { type: 'category'; mode: 'create' | 'rename'; category?: Category }
   | { type: 'delete-paper'; paperId: string }
   | { type: 'delete-category'; categoryId: string }
+  | { type: 'storage' }
   | null;
 
 const VALID_TABS: TabKey[] = ['summary', 'pdf', 'notes'];
@@ -527,10 +529,11 @@ export default function App() {
     };
   }, [toast]);
 
-  const openDataRoot = useCallback(async () => {
+  const handleStorageMoved = useCallback(async () => {
     try {
-      const res = await window.lumen.app.openDataRoot();
-      if (res) toast(`无法打开文件夹：${res}`, 'error');
+      const data = await window.lumen.library.get();
+      setLibrary(data);
+      toast('本地资料库已迁移并切换到新位置', 'success');
     } catch (e) {
       toast(cleanIpcError(e), 'error');
     }
@@ -587,7 +590,7 @@ export default function App() {
         onCreateCategory={() => setModal({ type: 'category', mode: 'create' })}
         onRenameCategory={(category) => setModal({ type: 'category', mode: 'rename', category })}
         onDeleteCategory={(category) => setModal({ type: 'delete-category', categoryId: category.id })}
-        onOpenDataRoot={openDataRoot}
+        onManageStorage={() => setModal({ type: 'storage' })}
         onToast={toast}
       />
 
@@ -634,6 +637,9 @@ export default function App() {
         ) : null}
       </main>
 
+      {modal?.type === 'storage' && (
+        <StorageModal onClose={() => setModal(null)} onMoved={handleStorageMoved} />
+      )}
       {modal?.type === 'add' && (
         <AddPaperModal
           key={modal.key || 'add-modal'}

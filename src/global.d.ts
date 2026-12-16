@@ -1,6 +1,27 @@
 import type { Category, ImportPayload, LibraryData, Paper } from './types';
-
 declare global {
+
+interface StorageInfo {
+  dataRoot: string;
+  libraryDir: string;
+  defaultRoot: string;
+  papers: number;
+  files: number;
+  bytes: number;
+}
+
+interface MoveResult {
+  ok: boolean;
+  from: string;
+  dataRoot: string;
+  libraryDir: string;
+  papers: number;
+  files: number;
+  bytes: number;
+  mode: 'move' | 'copy';
+  oldCleanupPending?: boolean;
+}
+
   interface Window {
     lumen: {
       platform: string;
@@ -24,6 +45,9 @@ declare global {
       };
       app: {
         openDataRoot: () => Promise<string>;
+        getStorageInfo: () => Promise<StorageInfo>;
+        pickDataRoot: () => Promise<string | null>;
+        moveDataRoot: (targetPath: string) => Promise<MoveResult>;
       };
       win: {
         minimize: () => Promise<void>;
