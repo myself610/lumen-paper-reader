@@ -28,20 +28,46 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-const DATA_ROOT = process.env.LUMEN_DATA_DIR
-  ? path.resolve(process.env.LUMEN_DATA_DIR)
-  : path.join(app.getPath('userData'), 'library-data');
-if (process.env.LUMEN_DATA_DIR) {
-  // Isolated profile (localStorage, GPU cache) for automated tests and demos.
-  app.setPath('userData', path.join(DATA_ROOT, 'profile'));
+/* ------------------------------------------------------------------ */
+/* Data root (user-configurable on C:, D: or any local folder)         */
+/* ------------------------------------------------------------------ */
+
+const ENV_ROOT = process.env.LUMEN_DATA_DIR ? path.resolve(process.env.LUMEN_DATA_DIR) : null;
+// Isolated profile (settings, localStorage, GPU cache) for automated tests.
+if (ENV_ROOT) app.setPath('userData', path.join(ENV_ROOT, 'profile'));
+
+const PROFILE_DIR = app.getPath('userData');
+const SETTINGS_FILE = path.join(PROFILE_DIR, 'lumen-settings.json');
+const defaultDataRoot = ENV_ROOT || path.join(PROFILE_DIR, 'library-data');
+
+function readSettingsSync() {
+  try {
+    const raw = fs.readFileSync(SETTINGS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
 }
-if (process.env.LUMEN_DATA_DIR) {
-  // Isolated profile (localStorage, GPU cache) for automated tests and demos.
-  app.setPath('userData', path.join(DATA_ROOT, 'profile'));
+
+let dataRoot = defaultDataRoot;
+let libraryDir = path.join(dataRoot, 'library');
+let filesDir = path.join(libraryDir, 'files');
+let indexFile = path.join(libraryDir, 'index.json');
+
+function setDataRootPaths(root) {
+  dataRoot = path.resolve(root);
+  libraryDir = path.join(dataRoot, 'library');
+  filesDir = path.join(libraryDir, 'files');
+  indexFile = path.join(libraryDir, 'index.json');
 }
-const LIBRARY_DIR = path.join(DATA_ROOT, 'library');
-const FILES_DIR = path.join(LIBRARY_DIR, 'files');
-const INDEX_FILE = path.join(LIBRARY_DIR, 'index.json');
+
+{
+  const saved = readSettingsSync();
+  if (typeof saved.dataRoot === 'string' && saved.dataRoot.trim()) {
+    setDataRootPaths(saved.dataRoot);
+  }
+}
 
 let mainWindow = null;
 
@@ -85,7 +111,7 @@ function assertInside(base, target) {
 function paperFilePath(paper, key) {
   const rel = paper?.files?.[key]?.path;
   if (!rel) throw new Error('文件不存在');
-  return assertInside(FILES_DIR, path.join(LIBRARY_DIR, rel));
+  return assertInside(filesDir, path.join(libraryDir, rel));
 }
 
 function inferTitleFromMarkdown(text) {
@@ -105,10 +131,10 @@ let indexCache = null;
 
 async function loadIndex() {
   if (indexCache) return indexCache;
-  indexCache = await readJson(INDEX_FILE, null);
+  indexCache = await readJson(indexFile, null);
   if (!indexCache) {
     indexCache = { version: 1, categories: [], papers: [] };
-    await writeJsonAtomic(INDEX_FILE, indexCache);
+    await writeJsonAtomic(indexFile, indexCache);
   }
   return indexCache;
 }
@@ -116,12 +142,12 @@ async function loadIndex() {
 async function saveIndex(index) {
   index.updatedAt = new Date().toISOString();
   indexCache = index;
-  await writeJsonAtomic(INDEX_FILE, index);
+  await writeJsonAtomic(indexFile, index);
 }
 
 async function seedIfNeeded() {
-  await ensureDir(FILES_DIR);
-  if (fs.existsSync(INDEX_FILE)) return;
+  await ensureDir(filesDir);
+  if (fs.existsSync(indexFile)) return;
   const demoRoot = app.isPackaged
     ? path.join(process.resourcesPath, 'demo')
     : path.join(__dirname, '..', 'resources', 'demo');
@@ -141,7 +167,7 @@ async function seedIfNeeded() {
   const now = Date.now();
   for (const paper of seedIndex.papers || []) {
     const srcDir = path.join(demoRoot, 'files', paper.id);
-    const dstDir = path.join(FILES_DIR, paper.id);
+    const dstDir = path.join(filesDir, paper.id);
     if (fs.existsSync(srcDir)) {
       await fsp.cp(srcDir, dstDir, { recursive: true });
     }
@@ -165,7 +191,7 @@ async function seedIfNeeded() {
 
 ipcMain.handle('library:get', async () => {
   const index = await loadIndex();
-  return { ...index, dataRoot: DATA_ROOT };
+  return { ...index, dataRoot: dataRoot };
 });
 
 ipcMain.handle('library:update-paper', async (_e, paperId, patch) => {
@@ -192,7 +218,7 @@ ipcMain.handle('library:import-paper', async (_e, payload) => {
 
   const index = await loadIndex();
   const paperId = id('p');
-  const dir = path.join(FILES_DIR, paperId);
+  const dir = path.join(filesDir, paperId);
   await ensureDir(dir);
   const mdName = 'summary.md';
   const pdfName = 'paper.pdf';
@@ -258,7 +284,7 @@ ipcMain.handle('library:delete-paper', async (_e, paperId) => {
   if (idx < 0) throw new Error('论文不存在');
   index.papers.splice(idx, 1);
   await saveIndex(index);
-  const dir = assertInside(FILES_DIR, path.join(FILES_DIR, paperId));
+  const dir = assertInside(filesDir, path.join(filesDir, paperId));
   await fsp.rm(dir, { recursive: true, force: true });
   return { ok: true };
 });
@@ -393,8 +419,222 @@ ipcMain.handle('dialog:export-text', async (_e, { defaultName, content, kind }) 
 });
 
 ipcMain.handle('app:open-data-root', async () => {
-  await ensureDir(DATA_ROOT);
-  return shell.openPath(DATA_ROOT);
+  await ensureDir(dataRoot);
+  return shell.openPath(dataRoot);
+});
+
+/* ------------------------------------------------------------------ */
+/* IPC: configurable data root & migration                             */
+/* ------------------------------------------------------------------ */
+
+let storageMoveInProgress = false;
+
+async function getTreeStats(root) {
+  let files = 0;
+  let bytes = 0;
+  async function walk(dir) {
+    let entries = [];
+    try {
+      entries = await fsp.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.isFile()) {
+        files += 1;
+        try {
+          bytes += (await fsp.stat(full)).size;
+        } catch {
+          /* ignore unreadable file stats */
+        }
+      }
+    }
+  }
+  if (fs.existsSync(root)) await walk(root);
+  return { files, bytes };
+}
+
+function isSameOrInside(parent, child) {
+  const p = path.resolve(parent).replace(/[\\/]+$/, '').toLowerCase();
+  const c = path.resolve(child).replace(/[\\/]+$/, '').toLowerCase();
+  if (p === c) return true;
+  return c.startsWith(p + path.sep);
+}
+
+ipcMain.handle('app:get-storage-info', async () => {
+  await ensureDir(libraryDir);
+  const index = await loadIndex();
+  const stats = await getTreeStats(libraryDir);
+  return {
+    dataRoot,
+    libraryDir,
+    defaultRoot: defaultDataRoot,
+    papers: index.papers.length,
+    files: stats.files,
+    bytes: stats.bytes,
+  };
+});
+
+ipcMain.handle('app:pick-data-root', async () => {
+  if (storageMoveInProgress) throw new Error('正在迁移资料库，请稍候');
+  // Deterministic target for automated UI tests (never set in normal use).
+  if (process.env.LUMEN_PICK_ROOT_FOR_TEST) return path.resolve(process.env.LUMEN_PICK_ROOT_FOR_TEST);
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: '选择本地资料库所在文件夹',
+    buttonLabel: '选择此文件夹',
+    defaultPath: fs.existsSync(dataRoot) ? dataRoot : path.dirname(dataRoot),
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (result.canceled || !result.filePaths.length) return null;
+  return path.resolve(result.filePaths[0]);
+});
+
+ipcMain.handle('app:move-data-root', async (_e, targetPath) => {
+  if (storageMoveInProgress) throw new Error('正在迁移资料库，请稍候');
+  if (typeof targetPath !== 'string' || !targetPath.trim()) throw new Error('请选择新的资料库文件夹');
+
+  const targetRoot = path.resolve(targetPath.trim());
+  const oldRoot = dataRoot;
+  const oldLibrary = libraryDir;
+  const newLibrary = path.join(targetRoot, 'library');
+
+  if (path.parse(targetRoot).root.toLowerCase() === targetRoot.toLowerCase()) {
+    throw new Error('请不要直接选择磁盘根目录，请在 C 盘或 D 盘上选择（或新建）一个文件夹');
+  }
+  if (targetRoot.toLowerCase() === oldRoot.toLowerCase()) {
+    throw new Error('新位置与当前位置相同，无需迁移');
+  }
+  if (isSameOrInside(oldRoot, targetRoot)) {
+    throw new Error('新位置不能位于当前资料库文件夹内部，请选择其他文件夹');
+  }
+  if (isSameOrInside(oldLibrary, newLibrary) || isSameOrInside(newLibrary, oldLibrary)) {
+    throw new Error('新位置与当前资料库文件夹相互包含，请选择其他文件夹');
+  }
+
+  storageMoveInProgress = true;
+  let movedBy = 'move';
+  let oldCleanupPending = false;
+  try {
+    // Flush the latest index (annotations, highlights, reading positions) before moving.
+    if (indexCache) await saveIndex(indexCache);
+    else await loadIndex();
+    if (!fs.existsSync(oldLibrary)) throw new Error('当前资料库文件夹不存在，无法迁移');
+
+    try {
+      await ensureDir(targetRoot);
+    } catch {
+      throw new Error('无法创建或访问目标文件夹，请检查路径与磁盘权限');
+    }
+
+    if (fs.existsSync(newLibrary)) {
+      const stat = await fsp.stat(newLibrary).catch(() => null);
+      if (!stat || !stat.isDirectory()) throw new Error('目标位置已存在同名文件 library，请换一个文件夹');
+      const entries = await fsp.readdir(newLibrary);
+      if (entries.length > 0) {
+        throw new Error('目标文件夹中已经存在 library 数据，请换一个空文件夹，以免覆盖已有资料');
+      }
+      await fsp.rmdir(newLibrary);
+    }
+
+    const oldStats = await getTreeStats(oldLibrary);
+    // Rename is atomic on the same volume. Across drives (EXDEV) — or when an open
+    // Explorer / antivirus briefly locks the folder (EPERM/EACCES/EBUSY) — fall back
+    // to a verified copy, then clean up the old copy.
+    const copyFallbackCodes = new Set(['EXDEV', 'EPERM', 'EACCES', 'EBUSY']);
+    try {
+      await fsp.rename(oldLibrary, newLibrary);
+    } catch (err) {
+      if (err && copyFallbackCodes.has(err.code)) {
+        movedBy = 'copy';
+        try {
+          await fsp.cp(oldLibrary, newLibrary, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+            preserveTimestamps: true,
+          });
+          const newStats = await getTreeStats(newLibrary);
+          const hasIndex = fs.existsSync(path.join(newLibrary, 'index.json'));
+          if (!hasIndex || newStats.files !== oldStats.files || newStats.bytes !== oldStats.bytes) {
+            throw new Error('复制后的文件数量或大小校验不一致');
+          }
+        } catch (copyErr) {
+          await fsp.rm(newLibrary, { recursive: true, force: true }).catch(() => {});
+          throw new Error(`复制资料库失败：${copyErr && copyErr.message ? copyErr.message : copyErr}`);
+        }
+        try {
+          await fsp.rm(oldLibrary, { recursive: true, force: true });
+        } catch {
+          // The verified new copy is complete; an open Explorer window may keep the
+          // old folder busy. Switch anyway and clean the remainder best-effort.
+          oldCleanupPending = true;
+        }
+      } else {
+        throw new Error(`无法移动资料库：${err && err.message ? err.message : err}`);
+      }
+    }
+
+    // Persist the new location only after the data has been moved successfully.
+    try {
+      await writeJsonAtomic(SETTINGS_FILE, {
+        dataRoot: targetRoot,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (settingsErr) {
+      // Roll back the move so the library never ends up in limbo.
+      try {
+        if (movedBy === 'move') {
+          await fsp.rename(newLibrary, oldLibrary);
+        } else if (!fs.existsSync(oldLibrary) || (await fsp.readdir(oldLibrary)).length === 0) {
+          await fsp.cp(newLibrary, oldLibrary, { recursive: true, errorOnExist: false, force: true });
+          await fsp.rm(newLibrary, { recursive: true, force: true });
+        } else {
+          // Old copy was only partially removed: drop the new copy and keep the old root.
+          await fsp.rm(newLibrary, { recursive: true, force: true });
+        }
+      } catch {
+        /* best-effort rollback */
+      }
+      throw new Error('写入位置设置失败，已尝试还原原资料库');
+    }
+
+    // Remove old root folder when it is now empty (keep it if it still holds other files).
+    if (!oldCleanupPending) {
+      try {
+        const left = await fsp.readdir(oldRoot);
+        if (left.length === 0) await fsp.rmdir(oldRoot);
+      } catch {
+        /* non-fatal */
+      }
+    }
+
+    setDataRootPaths(targetRoot);
+    indexCache = null;
+    const index = await loadIndex();
+    const stats = await getTreeStats(libraryDir);
+    if (oldCleanupPending) {
+      // Give Explorer / indexers a moment to release handles, then retry once quietly.
+      setTimeout(() => {
+        fsp.rm(oldLibrary, { recursive: true, force: true }).catch(() => {});
+      }, 1800);
+    }
+    return {
+      ok: true,
+      from: oldRoot,
+      dataRoot,
+      libraryDir,
+      papers: index.papers.length,
+      files: stats.files,
+      bytes: stats.bytes,
+      mode: movedBy,
+      oldCleanupPending,
+    };
+  } finally {
+    storageMoveInProgress = false;
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -514,7 +754,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
-    await ensureDir(DATA_ROOT);
+    await ensureDir(dataRoot);
     await seedIfNeeded();
     registerAppProtocol();
     createWindow();

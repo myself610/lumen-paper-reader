@@ -28,6 +28,9 @@ contextBridge.exposeInMainWorld('lumen', {
   },
   app: {
     openDataRoot: () => ipcRenderer.invoke('app:open-data-root'),
+    getStorageInfo: () => ipcRenderer.invoke('app:get-storage-info'),
+    pickDataRoot: () => ipcRenderer.invoke('app:pick-data-root'),
+    moveDataRoot: (targetPath) => ipcRenderer.invoke('app:move-data-root', targetPath),
   },
   win: {
     minimize: () => ipcRenderer.invoke('window:minimize'),
