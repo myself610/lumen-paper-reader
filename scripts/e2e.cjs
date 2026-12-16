@@ -6,7 +6,9 @@ const fsp = require('node:fs/promises');
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = path.join(ROOT, '.tmp', 'shots');
-const DATA = path.join(ROOT, '.tmp', `data-e2e-${Date.now()}`);
+const STAMP = Date.now();
+const DATA = path.join(ROOT, '.tmp', `data-e2e-${STAMP}`);
+const MIGRATED = path.join(ROOT, '.tmp', `data-e2e-moved-${STAMP}`);
 
 const results = [];
 function check(name, cond, detail = '') {
@@ -21,7 +23,7 @@ async function shot(page, name) {
 async function main() {
   await fsp.mkdir(SHOTS, { recursive: true });
 
-  const env = { ...process.env, LUMEN_DATA_DIR: DATA };
+  const env = { ...process.env, LUMEN_DATA_DIR: DATA, LUMEN_PICK_ROOT_FOR_TEST: MIGRATED };
   delete env.ELECTRON_RUN_AS_NODE;
 
   const packagedExe = process.env.LUMEN_E2E_EXE;
@@ -363,10 +365,138 @@ async function main() {
   check('「打开所在文件夹」IPC 成功调起系统文件管理器', reveal && reveal.ok === true, JSON.stringify(reveal));
   await page.waitForTimeout(800);
 
+  /* ── 12. Configurable local data root: pick → confirm → migrate ── */
+  const norm = (p) => path.resolve(p).replace(/[\\/]+$/, '').toLowerCase();
+  await page.bringToFront();
+  await page.waitForTimeout(500);
+  await page.locator('.model-card').click();
+  await page.waitForSelector('.storage-modal .storage-location', { timeout: 10000 });
+  await page.waitForTimeout(400);
+  const currentShown = (await page.locator('.storage-location .storage-path').innerText()).trim();
+  await shot(page, '10-storage-location.png');
+  check(
+    '本地资料库卡片打开位置管理并显示当前路径',
+    norm(currentShown) === norm(DATA),
+    currentShown
+  );
+
+  const badMove = await page.evaluate(
+    (p) => window.lumen.app.moveDataRoot(p).then(() => null).catch((e) => String(e?.message || e)),
+    path.join(DATA, 'nested-target')
+  );
+  check('禁止迁移到当前资料库内部', /内部/.test(badMove || ''), badMove || 'no error');
+
+  await page.locator('.storage-change-btn').click();
+  await page.waitForSelector('.storage-confirm', { timeout: 10000 });
+  await page.waitForTimeout(400);
+  await page.bringToFront();
+  await page.waitForTimeout(300);
+  const confirmText = (await page.locator('.storage-confirm').innerText()).replace(/\s+/g, ' ');
+  await shot(page, '11-storage-confirm.png');
+  check(
+    '选择新文件夹后先显示迁移确认（含旧数据删除提示）',
+    confirmText.includes('确认迁移并切换') &&
+      confirmText.includes('旧位置的数据会被删除') &&
+      norm(confirmText).includes(norm(MIGRATED)),
+    confirmText.slice(0, 120)
+  );
+
+  await page.locator('.storage-actions .btn-primary').click();
+  await page.waitForSelector('.storage-done', { timeout: 20000 });
+  await page.waitForTimeout(700);
+  const donePath = (await page.locator('.storage-done .storage-path').innerText()).trim();
+  const doneStats = (await page.locator('.storage-done-stats').innerText()).replace(/\s+/g, ' ');
+  await shot(page, '12-storage-done.png');
+  check(
+    '确认后资料库自动迁移并切换到新位置',
+    norm(donePath) === norm(MIGRATED) && doneStats.includes('4 篇论文') && doneStats.includes('9 个文件'),
+    `${donePath} | ${doneStats}`
+  );
+
+  const oldLibGone = !fs.existsSync(path.join(DATA, 'library'));
+  const newIndexFile = path.join(MIGRATED, 'library', 'index.json');
+  const newIndex = fs.existsSync(newIndexFile) ? JSON.parse(await fsp.readFile(newIndexFile, 'utf8')) : null;
+  const migratedFilesOk =
+    !!newIndex &&
+    newIndex.papers.length === 4 &&
+    newIndex.papers.every((pp) => {
+      const dir = path.join(MIGRATED, 'library', 'files', pp.id);
+      return fs.existsSync(path.join(dir, 'summary.md')) && fs.existsSync(path.join(dir, 'paper.pdf'));
+    });
+  const settingsFile = path.join(DATA, 'profile', 'lumen-settings.json');
+  const settingsRoot = fs.existsSync(settingsFile) ? JSON.parse(await fsp.readFile(settingsFile, 'utf8')).dataRoot : '';
+  check(
+    '旧位置已清理，新位置数据完整且写入位置配置',
+    oldLibGone && migratedFilesOk && norm(settingsRoot) === norm(MIGRATED),
+    `oldLibGone=${oldLibGone}, papers=${newIndex ? newIndex.papers.length : 'n/a'}, settings=${settingsRoot}`
+  );
+
+  await page.locator('.storage-done .btn-primary').click();
+  await page.waitForTimeout(500);
+  const modalClosed = (await page.locator('.storage-modal').count()) === 0;
+
+  const postMove = await page.evaluate(
+    async ({ md, pdf }) => {
+      try {
+        const paper = await window.lumen.library.importPaper({
+          categoryId: 'c-md',
+          title: '迁移后导入测试',
+          mdPath: md,
+          pdfPath: pdf,
+        });
+        const lib = await window.lumen.library.get();
+        const del = await window.lumen.library.deletePaper(paper.id);
+        return { id: paper.id, dataRoot: lib.dataRoot, deleted: !!(del && del.ok) };
+      } catch (e) {
+        return { error: String(e?.message || e) };
+      }
+    },
+    {
+      md: path.join(demoDir, 'polymer-electrolyte', 'summary.md'),
+      pdf: path.join(demoDir, 'polymer-electrolyte', 'paper.pdf'),
+    }
+  );
+  const oldImportedDir = postMove.id ? path.join(DATA, 'library', 'files', postMove.id) : '';
+  const newImportedGone = postMove.id
+    ? !fs.existsSync(path.join(MIGRATED, 'library', 'files', postMove.id))
+    : false;
+  check(
+    '迁移后新导入的论文写入新位置，界面与数据根保持同步',
+    modalClosed &&
+      postMove.dataRoot &&
+      norm(postMove.dataRoot) === norm(MIGRATED) &&
+      postMove.deleted === true &&
+      (!oldImportedDir || !fs.existsSync(oldImportedDir)) &&
+      newImportedGone,
+    JSON.stringify({ modalClosed, ...postMove })
+  );
+
+  /* ── 13. Restart: the chosen data root persists ────────────────── */
+  await app.close();
+  const app2 = await electron.launch({
+    executablePath: packagedExe || path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe'),
+    args: packagedExe ? [] : [ROOT],
+    cwd: ROOT,
+    env,
+    timeout: 60000,
+  });
+  const page2 = await app2.firstWindow({ timeout: 30000 });
+  await page2.waitForSelector('.paper-row', { timeout: 30000 });
+  await page2.waitForTimeout(1200);
+  const info2 = await page2.evaluate(() => window.lumen.app.getStorageInfo());
+  const rows2 = await page2.locator('.paper-row').count();
+  const title2 = await page2.locator('.paper-title').innerText().catch(() => '');
+  await page2.screenshot({ path: path.join(SHOTS, '13-after-restart.png') });
+  check(
+    '重启后仍使用新位置并正常加载论文',
+    norm(info2.dataRoot) === norm(MIGRATED) && rows2 === 4 && title2.length > 5,
+    `root=${info2.dataRoot}, rows=${rows2}`
+  );
+  await app2.close();
+
   if (logs.length) console.log('BROWSER LOGS:\n' + logs.join('\n'));
   else console.log('BROWSER LOGS: none');
 
-  await app.close();
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\nSUMMARY: ${results.length - failed.length}/${results.length} passed`);
